@@ -10,7 +10,7 @@
                 new Student(1, "An", 20, 8.5),
                 new Student(2, "Binh", 21, 6.5),
                 new Student(3, "Cuong", 19, 9.2),
-                new Student(4, "Dung", 22, 6.5),
+                new Student(4, "Dung", 22, 4.5),
                 new Student(5, "Giang", 20, 7.8),
                 new Student(6, "Huy", 21, 5.0)
             ];
