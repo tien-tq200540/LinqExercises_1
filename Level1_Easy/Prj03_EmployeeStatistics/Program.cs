@@ -14,14 +14,15 @@
                 new(6, "Linh", "IT", 22000000),
             ];
 
+            Console.WriteLine("--- Employees with Department = IT ---");
             var t1 = employees.Where(x => x.Department.Equals("IT"));
             if (t1.Any())
             {
                 foreach (var employee in t1)
                 {
-                    Console.WriteLine(employee);
+                    Console.WriteLine(employee.Name);
                 }
-            }
+            } else Console.WriteLine("No employees found.");
 
             var t2 = employees.Sum(x => x.Salary);
             Console.WriteLine($"Total payroll = {t2}");
@@ -32,13 +33,13 @@
             Console.WriteLine($"Max = {t3_max} and min = {t3_min}");
 
             var t4 = employees.Count(x => x.Department.Equals("HR"));
-            Console.WriteLine(t4);
+            Console.WriteLine($"Number of employees with Department = HR: {t4}");
 
-            var t5 = !employees.Any(x => x.Salary <= 10000000);
-            Console.WriteLine(t5);
+            var t5 = employees.All(x => x.Salary > 10000000);
+            Console.WriteLine($"All employees have salary > 10.000.000: {t5}");
 
             var t6 = employees.Any(x => x.Department.Equals("Marketing"));
-            Console.WriteLine(t6);
+            Console.WriteLine($"Company has employee with Department = Marketing? {t6}");
         }
 
         public record Employee(int Id, string Name, string Department, decimal Salary);
