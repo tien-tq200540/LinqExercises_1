@@ -22,18 +22,21 @@
                 return;
             }
 
-            var classNames = students.GroupBy(x => x.ClassName);
+            List<ClassReport> classReports = [];
+
+            var classGroups = students.GroupBy(x => x.ClassName);
             double averageScore, maxScore;
             int numberOfStudentWithScoreHigherOrEqualTo8;
-            foreach (var className in classNames)
+            foreach (var classGroup in classGroups)
             {
-                averageScore = className.Average(x => x.Score);
-                maxScore = className.Max(x => x.Score);
-                //Get random if only need one
-                var OneStudentWithHighestScore = className.MaxBy(x => x.Score);
-                var listHighestScoreStudent = className.Where(x => x.Score == maxScore);
-                numberOfStudentWithScoreHigherOrEqualTo8 = className.Count(x => x.Score >= 8);
-                Console.WriteLine($"{className.Key}, {className.Count()}, {averageScore:F2}, {maxScore}, {numberOfStudentWithScoreHigherOrEqualTo8}");
+                averageScore = classGroup.Average(x => x.Score);
+                maxScore = classGroup.Max(x => x.Score);
+                //Get if only need one
+                var OneStudentWithHighestScore = classGroup.MaxBy(x => x.Score);
+                //Get an IEnumerable if need all
+                var listHighestScoreStudent = classGroup.Where(x => x.Score == maxScore);
+                numberOfStudentWithScoreHigherOrEqualTo8 = classGroup.Count(x => x.Score >= 8);
+                Console.WriteLine($"{classGroup.Key}, {classGroup.Count()}, {averageScore:F2}, {maxScore}, {numberOfStudentWithScoreHigherOrEqualTo8}");
                 Console.WriteLine($"One student with highest score: {OneStudentWithHighestScore!.Name}");
                 Console.WriteLine("List of students with highest score:");
                 foreach (var student in listHighestScoreStudent)
@@ -41,47 +44,46 @@
                     Console.WriteLine(student.Name);
                 }
 
+                classReports.Add(new(classGroup.Key, averageScore, maxScore));
+
                 Console.WriteLine("-----------");
             }
 
+            Console.WriteLine("List of class names with average score descending:");
 
-
+            var t5 = classReports.OrderByDescending(classReport => classReport.AverageScore);
+            foreach (var classReport in t5)
+            {
+                Console.WriteLine(classReport.ClassName);
+            }
             /*
-            //t1 to t5
-            var classNames = students.DistinctBy(x => x.ClassName).Select(x => x.ClassName);
-            List<KeyValuePair<string, double>> classAverage = [];
-
-            //reuse variables
-            double averageScore, maxScore;
-            foreach (var className  in classNames)
+             * if using LinQ on GroupBy result
+             * 
+            var t5 = classGroups.OrderByDescending(className => className.Average(x => x.Score));
+            foreach (var className in t5)
             {
-                var listStudentWithClassName = students.Where(x => x.ClassName == className).ToList();
-                averageScore = listStudentWithClassName.Average(x => x.Score);
-                classAverage.Add(new(className, averageScore));
-                maxScore = listStudentWithClassName.Max(x => x.Score);
-                var listHighestScoreStudent = listStudentWithClassName.Where(x => x.Score == maxScore); //for the task to find list of students with highest score if needed
-                var numberOfStudentWithScoreHigherThan8 = listStudentWithClassName.Count(x => x.Score >= 8);
-
-                Console.WriteLine($"{className}, {listStudentWithClassName.Count}, {averageScore:F2}, {maxScore}, {numberOfStudentWithScoreHigherThan8}");
+                Console.WriteLine(className.Key);
             }
-            Console.WriteLine("------------");
+            */
 
-            //t5
-            var classAverageAfterSort = classAverage.OrderByDescending(x => x.Value);
-            foreach(var classObj in classAverageAfterSort)
+            Console.WriteLine("List of class names with average score > 8:");
+            var t6 = classReports.Where(classReport => classReport.AverageScore > 8);
+            foreach (var classReport in t6)
             {
-                Console.WriteLine(classObj.Key);
+                Console.WriteLine(classReport.ClassName);
             }
-            Console.WriteLine("------------");
-
-            //t6
-            var classWithAverageHigherThan8 = classAverage.Where(x => x.Value > 8);
-            foreach (var classObj in classWithAverageHigherThan8)
+            /*
+             * if using LinQ on GroupBy result
+             * 
+            var t6 = classGroups.Where(className => className.Average(x => x.Score) > 8);
+            foreach (var className in t6)
             {
-                Console.WriteLine(classObj.Key);
-            }*/
+                Console.WriteLine(className.Key);
+            }
+            */
         }
 
         public record Student(int Id, string Name, string ClassName, double Score);
+        public record ClassReport(string ClassName, double AverageScore, double MaxScore);
     }
 }
